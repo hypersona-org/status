@@ -31,6 +31,13 @@ const list = (id, notes, format) => document.getElementById(id).replaceChildren(
   return item
 }))
 
+function say({ tone, title, text }) {
+  const panel = document.getElementById('now')
+  panel.className = `now ${tone}`
+  panel.querySelector('h1').textContent = title
+  panel.querySelector('p').textContent = text
+}
+
 async function draw() {
   const since = new Date(Date.now() - 90 * 24 * 60 * 60 * 1000).toISOString()
   const [states, runs, issues] = await Promise.all([
@@ -43,10 +50,7 @@ async function draw() {
   const history = withIncidents(Object.fromEntries(slugs.map((slug, index) => [slug, states[index] ?? { status: 'unknown' }])), incidents)
   const top = headline(parts, history, lastCheck(runs?.workflow_runs ?? []), now, issues !== undefined)
 
-  const panel = document.getElementById('now')
-  panel.className = `now ${top.tone}`
-  panel.querySelector('h1').textContent = top.title
-  panel.querySelector('p').textContent = top.text
+  say(top)
 
   const open = incidents.filter(incident => incident.end === undefined)
   const notes = (await Promise.all(open.map(async incident => [
@@ -78,6 +82,9 @@ async function draw() {
       : 'Nothing to report in the last 90 days.'
 }
 
-draw()
+/** An answer we did not expect must not leave an old "Everything works" standing. */
+const show = () => draw().catch(() => say({ tone: 'unknown', title: 'We cannot tell right now', text: 'Try again in a minute.' }))
+
+show()
 // GitHub allows a visitor 60 questions an hour, and a drawing asks two or three.
-setInterval(() => { if (!document.hidden) draw() }, 5 * 60 * 1000)
+setInterval(() => { if (!document.hidden) show() }, 5 * 60 * 1000)
