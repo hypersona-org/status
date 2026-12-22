@@ -85,6 +85,6 @@ async function draw() {
 /** An answer we did not expect must not leave an old "Everything works" standing. */
 const show = () => draw().catch(() => say({ tone: 'unknown', title: 'We cannot tell right now', text: 'Try again in a minute.' }))
 
-show()
+void show()
 // GitHub allows a visitor 60 questions an hour, and a drawing asks two or three.
-setInterval(() => { if (!document.hidden) show() }, 5 * 60 * 1000)
+setInterval(() => { if (!document.hidden) void show() }, 5 * 60 * 1000)
