@@ -20,6 +20,7 @@ export const expected = { assistants: [401] }
  * for a part that does work.
  */
 const slowOrDown = (slug, code) => {
+  // No code was written down, so Upptime's own word stands.
   if (Number.isNaN(code)) return 'degraded'
   return (expected[slug]?.includes(code) ?? (code >= 200 && code < 400)) ? 'degraded' : 'down'
 }
@@ -29,8 +30,9 @@ export function readHistory(slug, text) {
   const value = key => text.match(new RegExp(`^${key}: (.+)$`, 'm'))?.[1].trim()
   const status = value('status')
   const since = Date.parse(value('startTime') ?? '')
+  const known = ['up', 'down'].includes(status) ? status : 'unknown'
   return {
-    status: status === 'degraded' ? slowOrDown(slug, Number(value('code') ?? NaN)) : ['up', 'down'].includes(status) ? status : 'unknown',
+    status: status === 'degraded' ? slowOrDown(slug, Number(value('code'))) : known,
     since: Number.isNaN(since) ? undefined : since,
   }
 }
@@ -45,7 +47,7 @@ export function readIncidents(issues, slugs) {
     .map(issue => {
       const labelled = issue.labels.map(label => label.name).filter(name => slugs.includes(name))
       // Upptime writes the answer in the issue. A person does not, and then the word in the title counts.
-      const code = Number(issue.body?.match(/^- HTTP code: (\d+)/m)?.[1] ?? NaN)
+      const code = Number(issue.body?.match(/^- HTTP code: (\d+)/m)?.[1])
       return {
         number: issue.number,
         slugs: labelled,
