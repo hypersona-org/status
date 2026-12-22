@@ -1,11 +1,12 @@
 # Asks every address in .upptimerc.yml whether it works. When an answer changes, Upptime commits it to history/ and
 # opens or closes an issue, which the page shows as an incident. The page reads the time of the last run from here, so
-# keep this file's name. Every five minutes is the shortest GitHub allows, and it starts runs late when it is busy.
+# keep this file's name. GitHub starts scheduled runs hours late, so each check asks wait.yml to start the next one. The
+# schedule only starts this again after it stopped.
 name: Check
 
 on:
   schedule:
-    - cron: "2-57/5 * * * *"
+    - cron: "7,37 * * * *"
   workflow_dispatch:
 
 permissions:
@@ -29,3 +30,17 @@ jobs:
           command: update
         env:
           GH_PAT: ${{ github.token }} # Upptime's name for its token. This one ends with the job.
+
+  next:
+    needs: check
+    # Also after a check that failed, or one error would end the checks.
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write # start wait.yml
+    steps:
+      - run: gh workflow run wait.yml --ref main
+        env:
+          GH_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
