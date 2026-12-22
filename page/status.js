@@ -12,12 +12,27 @@ export const LATE = 2 * 60 * 60 * 1000
 const worse = { up: 0, unknown: 1, degraded: 2, down: 3 }
 const worst = states => states.reduce((a, b) => (worse[b] > worse[a] ? b : a), 'up')
 
+/** Assistants answers 401 because nobody is signed in: `expectedStatusCodes` in .upptimerc.yml. */
+export const expected = { assistants: [401] }
+
+/**
+ * Upptime calls every answer over `maxResponseTime` slow, also when that answer is an error or no answer (0). Slow is
+ * for a part that does work.
+ */
+const slowOrDown = (slug, code) => {
+  if (Number.isNaN(code)) return 'degraded'
+  return (expected[slug]?.includes(code) ?? (code >= 200 && code < 400)) ? 'degraded' : 'down'
+}
+
 /** One history/{slug}.yml file, as Upptime writes it: a flat list of `key: value` lines. */
-export function readHistory(text) {
+export function readHistory(slug, text) {
   const value = key => text.match(new RegExp(`^${key}: (.+)$`, 'm'))?.[1].trim()
   const status = value('status')
   const since = Date.parse(value('startTime') ?? '')
-  return { status: ['up', 'down', 'degraded'].includes(status) ? status : 'unknown', since: Number.isNaN(since) ? undefined : since }
+  return {
+    status: status === 'degraded' ? slowOrDown(slug, Number(value('code') ?? NaN)) : ['up', 'down'].includes(status) ? status : 'unknown',
+    since: Number.isNaN(since) ? undefined : since,
+  }
 }
 
 /**
@@ -27,23 +42,39 @@ export function readHistory(text) {
 export function readIncidents(issues, slugs) {
   return issues
     .filter(issue => !issue.pull_request && issue.locked)
-    .map(issue => ({
-      number: issue.number,
-      slugs: issue.labels.map(label => label.name).filter(name => slugs.includes(name)),
-      status: /degraded|slow/i.test(issue.title) ? 'degraded' : 'down',
-      start: Date.parse(issue.created_at),
-      end: issue.closed_at ? Date.parse(issue.closed_at) : undefined,
-    }))
+    .map(issue => {
+      const labelled = issue.labels.map(label => label.name).filter(name => slugs.includes(name))
+      // Upptime writes the answer in the issue. A person does not, and then the word in the title counts.
+      const code = Number(issue.body?.match(/^- HTTP code: (\d+)/m)?.[1] ?? NaN)
+      return {
+        number: issue.number,
+        slugs: labelled,
+        status: /degraded|slow/i.test(issue.title) ? slowOrDown(labelled[0], code) : 'down',
+        start: Date.parse(issue.created_at),
+        end: issue.closed_at ? Date.parse(issue.closed_at) : undefined,
+      }
+    })
     .filter(incident => incident.slugs.length > 0)
     .sort((a, b) => b.start - a.start)
 }
 
-/** Our notes on an incident, newest first. Upptime's own comments are left out: the page says the same in its words. */
-export function readNotes(comments) {
-  return comments
-    .filter(comment => comment.user?.type !== 'Bot' && comment.body.trim())
+/**
+ * Our notes on an incident, newest first, from the issue's timeline. Anyone can write on an issue until it is locked, so
+ * only what was written after the last lock is ours. Upptime's own comments are left out: the page says the same.
+ */
+export function readNotes(timeline) {
+  const locked = Math.max(...timeline.filter(event => event.event === 'locked').map(event => Date.parse(event.created_at)))
+  return timeline
+    .filter(event => event.event === 'commented' && Number.isFinite(locked) && Date.parse(event.created_at) > locked)
+    .filter(comment => comment.user?.type !== 'Bot' && comment.body?.trim())
     .map(comment => ({ time: Date.parse(comment.created_at), text: comment.body.trim() }))
     .sort((a, b) => b.time - a.time)
+}
+
+/** When the last check ended. A pull request can bring its own check.yml, and what that runs is not a check. */
+export function lastCheck(runs) {
+  const run = runs.find(({ event }) => event === 'schedule' || event === 'workflow_dispatch')
+  return run && Date.parse(run.updated_at)
 }
 
 /**
@@ -95,8 +126,11 @@ const troubled = (parts, history, status) => parts.flatMap(part => Object.entrie
   .filter(([slug]) => history[slug]?.status === status)
   .map(([, name]) => ({ name, verb: part.verb })))
 
-/** The panel at the top: its colour, its headline and the line under it. `checked` is when the last run ended. */
-export function headline(parts, history, checked, now) {
+/**
+ * The panel at the top: its colour, its headline and the line under it. `checked` is when the last run ended. Without the
+ * incidents (`complete` is false) it never says that everything works: a person may have opened one.
+ */
+export function headline(parts, history, checked, now, complete = true) {
   const slugs = parts.flatMap(part => Object.keys(part.checks))
   const when = checked === undefined ? '' : `Checked ${ago(now - checked)}.`
   const down = troubled(parts, history, 'down')
@@ -104,7 +138,7 @@ export function headline(parts, history, checked, now) {
   if (down.length || slow.length) {
     const [list, words] = down.length ? [down, 'not working'] : [slow, 'slow right now']
     const title = list.length === 1 ? `${list[0].name} ${list[0].verb} ${words}` : `Some parts are ${words}`
-    const rest = down.length + slow.length === 1 && slugs.every(slug => history[slug] && history[slug].status !== 'unknown')
+    const rest = complete && down.length + slow.length === 1 && slugs.every(slug => history[slug] && history[slug].status !== 'unknown')
     return { tone: down.length ? 'down' : 'slow', title, text: [rest ? 'Everything else works.' : '', when].filter(Boolean).join(' ') }
   }
   if (slugs.some(slug => (history[slug]?.status ?? 'unknown') === 'unknown')) {
@@ -114,6 +148,7 @@ export function headline(parts, history, checked, now) {
   if (now - checked > LATE) {
     return { tone: 'unknown', title: 'Our checks are late', text: `The last one ran ${ago(now - checked)} and found no problems.` }
   }
+  if (!complete) return { tone: 'unknown', title: 'No problems found', text: `We could not load what we know about problems. ${when}` }
   return { tone: 'up', title: 'Everything works', text: when }
 }
 
@@ -138,8 +173,8 @@ export function past(parts, incidents, now) {
     }))
 }
 
-/** The first line of an open incident, until and after a person writes one. */
+/** The first line of an open incident. It does not name our check, which sees nothing of some that a person opens. */
 export function firstNote(parts, incident) {
   const what = names(parts, incident.slugs).join(', ')
-  return { time: incident.start, text: `${what}: ${incident.status === 'down' ? 'no answer to our check' : 'slower than usual'}. We are looking.` }
+  return { time: incident.start, text: `${what}: ${incident.status === 'down' ? 'not working' : 'slower than usual'}. We are looking.` }
 }

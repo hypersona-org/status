@@ -23,8 +23,8 @@ The workflows use the token GitHub makes for each run and throws away after it. 
 
 A check that fails opens an issue with the label `status`, and closes it when the part works again. The page shows it as an incident.
 
-- **Tell people more**: write a comment on the issue. It shows under "What we know" as plain text, with the time. Only members can comment there, because the issue is locked.
-- **Report what the checks do not see**: open an issue with the labels `status` and the part's `slug` from `.upptimerc.yml`, then lock it. Put the word "slow" in the title when the part is slow and not down. Close the issue when it is over.
+- **Tell people more**: write a comment on the issue. It shows under "What we know" as plain text, with the time. The page leaves out what was written before the issue was locked, because until then anyone can comment. Upptime locks its own issues at once.
+- **Report what the checks do not see**: open an issue with the labels `status` and the part's `slug` from `.upptimerc.yml`, then lock it. Put the word "slow" in the title when the part is slow and not down. Write your notes after you lock it. Close the issue when it is over.
 - **Get an email**: choose Watch, Custom, Issues on this repository.
 
 This repository is public. Never write an internal address, a name or anything about a person in an issue.
