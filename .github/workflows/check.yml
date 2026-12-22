@@ -1,7 +1,7 @@
 # Asks every address in .upptimerc.yml whether it works. When an answer changes, Upptime commits it to history/ and
 # opens or closes an issue, which the page shows as an incident. The page reads the time of the last run from here, so
 # keep this file's name. GitHub starts scheduled runs hours late, so each check asks wait.yml to start the next one. The
-# schedule only starts this again after it stopped.
+# schedule adds a check now and then, and starts them again after they stopped.
 name: Check
 
 on:
@@ -26,6 +26,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: upptime/uptime-monitor@74f0683383384927e064d76a5f21f340d6af36fc # v1.46.5
+        timeout-minutes: 8 # under the job's 10: a step that runs out of time fails, and then "next" still runs
         with:
           command: update
         env:
@@ -40,7 +41,13 @@ jobs:
     permissions:
       actions: write # start wait.yml
     steps:
-      - run: gh workflow run wait.yml --ref main
+      - run: |
+          # A request that fails once must not end the checks. Starting it twice does no harm.
+          for pause in 10 30 60 0; do
+            gh workflow run wait.yml --ref main && exit 0
+            sleep "$pause"
+          done
+          exit 1
         env:
           GH_REPO: ${{ github.repository }}
           GH_TOKEN: ${{ github.token }}

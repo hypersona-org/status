@@ -27,7 +27,12 @@ jobs:
       # Without the wait timer the checks would start each other without a pause. Then stop here.
       - name: Stop when there was no wait
         run: |
-          started=$(gh api "repos/$GH_REPO/actions/runs/$GITHUB_RUN_ID" --jq '.run_started_at | fromdate')
+          for pause in 10 30 60 0; do
+            started=$(gh api "repos/$GH_REPO/actions/runs/$GITHUB_RUN_ID" --jq '.run_started_at | fromdate') && break
+            started=
+            sleep "$pause"
+          done
+          [ -n "$started" ] || exit 1
           waited=$(( $(date +%s) - started ))
           echo "Waited $waited seconds"
           if [ "$waited" -lt 170 ]; then
@@ -37,7 +42,13 @@ jobs:
         env:
           GH_REPO: ${{ github.repository }}
           GH_TOKEN: ${{ github.token }}
-      - run: gh workflow run check.yml --ref main
+      - run: |
+          # A request that fails once must not end the checks. Starting it twice does no harm.
+          for pause in 10 30 60 0; do
+            gh workflow run check.yml --ref main && exit 0
+            sleep "$pause"
+          done
+          exit 1
         env:
           GH_REPO: ${{ github.repository }}
           GH_TOKEN: ${{ github.token }}
