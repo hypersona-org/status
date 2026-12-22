@@ -1,0 +1,31 @@
+# Asks every address in .upptimerc.yml whether it works. When an answer changes, Upptime commits it to history/ and
+# opens or closes an issue, which the page shows as an incident. The page reads the time of the last run from here, so
+# keep this file's name. Every five minutes is the shortest GitHub allows, and it starts runs late when it is busy.
+name: Check
+
+on:
+  schedule:
+    - cron: "2-57/5 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: history
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # history/
+      issues: write # incidents
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: upptime/uptime-monitor@74f0683383384927e064d76a5f21f340d6af36fc # v1.46.5
+        with:
+          command: update
+        env:
+          GH_PAT: ${{ github.token }} # Upptime's name for its token. This one ends with the job.

@@ -1,0 +1,56 @@
+# What is checked. Upptime (https://upptime.js.org) reads this file in .github/workflows/check.yml and daily.yml.
+# A `slug` names the part's file in history/ and the label on its incidents, and page/parts.js groups the slugs into the
+# rows of the page: change both together (test/parts.test.js checks it). Only public addresses: this repository is public.
+owner: hypersona-org
+repo: status
+
+sites:
+  - name: Sign in
+    slug: sign-in
+    url: https://app.hypersona.org/sign-in
+    maxResponseTime: 5000
+  # Answers 200 only while the service reaches its database.
+  - name: Your data and your apps
+    slug: data
+    url: https://app.hypersona.org/q/health/ready
+    maxResponseTime: 5000
+  # Nobody is signed in here, so the right answer is "sign in first" (401).
+  - name: Assistants
+    slug: assistants
+    url: https://app.hypersona.org/mcp
+    expectedStatusCodes:
+      - 401
+    maxResponseTime: 5000
+  - name: ShapeHub
+    slug: shapehub
+    url: https://shapehub.org/
+    maxResponseTime: 5000
+  - name: Folio
+    slug: folio
+    url: https://folio.hypersona.org/
+    maxResponseTime: 5000
+  - name: Chronicle
+    slug: chronicle
+    url: https://chronicle.hypersona.org/
+    maxResponseTime: 5000
+  - name: Recall
+    slug: recall
+    url: https://recall.hypersona.org/
+    maxResponseTime: 5000
+  - name: Pulse
+    slug: pulse
+    url: https://pulse.hypersona.org/
+    maxResponseTime: 5000
+
+# No secret is ever put into a check.
+secrets: []
+
+# The page is our own (page/), so Upptime leaves the repository's description, topics and address alone.
+skipDescriptionUpdate: true
+skipTopicsUpdate: true
+skipHomepageUpdate: true
+skipPoweredByReadme: true
+
+commitMessages:
+  commitAuthorName: github-actions[bot]
+  commitAuthorEmail: 41898282+github-actions[bot]@users.noreply.github.com

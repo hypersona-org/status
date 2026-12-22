@@ -1,0 +1,9 @@
+{
+  "name": "hypersona-status",
+  "private": true,
+  "type": "module",
+  "description": "Hypersona's status page. No dependencies: the page is plain files and the tests run on Node alone.",
+  "scripts": {
+    "test": "node --test"
+  }
+}

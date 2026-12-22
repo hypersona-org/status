@@ -1,0 +1,30 @@
+# Writes every answer to history/ once a day, also when nothing changed. The commit keeps the schedules alive too:
+# GitHub switches them off in a public repository after 60 days without activity.
+name: Daily
+
+on:
+  schedule:
+    - cron: "23 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: history
+  cancel-in-progress: false
+
+jobs:
+  daily:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # history/
+      issues: write # incidents
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: upptime/uptime-monitor@74f0683383384927e064d76a5f21f340d6af36fc # v1.46.5
+        with:
+          command: response-time
+        env:
+          GH_PAT: ${{ github.token }}

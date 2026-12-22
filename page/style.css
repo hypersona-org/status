@@ -1,0 +1,124 @@
+/* The status page (Figma v244, approved 22 Dec 2026). The header, the footer and the colours are those of hypersona.org,
+   written out here so that this page depends on nothing of ours that could be down. */
+@font-face { font-family: Chivo; font-weight: 100 900; font-display: swap; src: url("assets/chivo.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Sans"; font-weight: 100 900; font-display: swap; src: url("assets/ibm-plex-sans.woff2") format("woff2"); }
+
+:root {
+  --bg: #fef9f6; --card: #fff; --line: #e8e0f0; --ink: #251540; --muted: #6d5a8a; --violet: #7c5cbf;
+  --button: #251540; --button-text: #fef9f6; --chip: #eadff8;
+  --up-bg: #e2f3ea; --up-ink: #14432f; --up-dot: #2f9a5c; --up-bar: #9fd6b8; --up-word: #1d7a55;
+  --slow-bg: #fff0d6; --slow-ink: #5a3600; --slow-dot: #dd8a12; --slow-bar: #f0ac45; --slow-word: #a35f00;
+  --down-bg: #fde4e4; --down-ink: #6b1a22; --down-dot: #cf3f4b; --down-bar: #e2737c; --down-word: #b3303c;
+  --none-bg: #f0eaf7; --none-dot: #9a89b8; --none-bar: #e4dcef;
+  --display: Chivo, ui-sans-serif, system-ui, sans-serif; --body: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0e0b1f; --card: #1c1638; --line: #2a2350; --ink: #fef9f6; --muted: #b8a9d6; --violet: #b39de6;
+    --button: #fef9f6; --button-text: #251540; --chip: #2a2350;
+    --up-bg: #12352a; --up-ink: #d5f3e3; --up-dot: #4cc083; --up-bar: #3f8f68; --up-word: #8fd6b6;
+    --slow-bg: #3d2a10; --slow-ink: #ffe3b5; --slow-dot: #f0ac45; --slow-bar: #d8963a; --slow-word: #f4c074;
+    --down-bg: #43181f; --down-ink: #ffd9dc; --down-dot: #ee6c77; --down-bar: #d85c67; --down-word: #ff9fa7;
+    --none-bg: #221b44; --none-dot: #8d7cb0; --none-bar: #332b5a;
+  }
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.55 var(--body); }
+h1, h2 { margin: 0; font-family: var(--display); font-weight: 700; line-height: 1.08; letter-spacing: -.02em; text-wrap: balance; }
+p, ul, ol { margin: 0; padding: 0; list-style: none; }
+a { color: inherit; }
+a:focus-visible, summary:focus-visible { outline: 3px solid var(--violet); outline-offset: 3px; border-radius: 6px; }
+img { display: block; }
+.skip { position: absolute; left: 24px; top: -80px; z-index: 100; padding: 12px 20px; border-radius: 99px; background: var(--button); color: var(--button-text); font-weight: 600; text-decoration: none; }
+.skip:focus { top: 8px; }
+
+.head { position: relative; display: flex; align-items: center; gap: 40px; max-width: 1440px; margin: 0 auto; padding: 15px 120px; }
+.head a { font-weight: 500; font-size: 16px; line-height: 24px; text-decoration: none; }
+.brand img { height: 52px; width: auto; margin-left: -14px; }
+.tag { position: relative; top: 2px; margin-left: -28px; padding: 2px 10px; border-radius: 999px; background: #fdcc92; color: #251540; font: 600 12px/18px var(--body); }
+.links { display: flex; gap: 32px; }
+.links a:hover, .sign-in:hover { text-decoration: underline; text-underline-offset: 5px; }
+.actions { display: flex; align-items: center; gap: 28px; margin-left: auto; }
+.head .button { display: inline-flex; align-items: center; min-height: 46px; padding: 0 22px; border-radius: 99px; background: var(--button); color: var(--button-text); font-weight: 600; white-space: nowrap; }
+.menu { display: none; }
+.menu summary { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border: 1px solid var(--line); border-radius: 50%; cursor: pointer; list-style: none; }
+.menu summary::-webkit-details-marker { display: none; }
+.menu summary span { width: 18px; height: 16px; border: solid var(--ink); border-width: 2px 0; background: linear-gradient(var(--ink) 0 0) center / 100% 2px no-repeat; }
+.menu[open] summary { background: var(--chip); }
+.menu nav { position: absolute; z-index: 50; top: 100%; left: 0; right: 0; display: flex; flex-direction: column; min-height: 100vh; padding: 12px 64px 24px; border-top: 1px solid var(--line); background: var(--bg); }
+.menu nav a { display: flex; align-items: center; min-height: 60px; padding: 0 12px; border-bottom: 1px solid var(--line); font-size: 19px; }
+.menu nav .menu-sign-in { justify-content: center; min-height: 52px; margin-top: 28px; border: 1.5px solid var(--ink); border-radius: 99px; font-size: 16px; font-weight: 600; }
+
+main { max-width: 1080px; margin: 0 auto; padding: 72px 120px 120px; }
+.now { display: flex; align-items: center; gap: 28px; padding: 44px 48px; border-radius: 32px; background: var(--none-bg); --dot: var(--none-dot); }
+.now h1 { font-size: 40px; }
+.now p { margin-top: 6px; }
+.now i { flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--dot); box-shadow: 0 0 0 10px color-mix(in srgb, var(--dot) 20%, transparent); }
+.now.up { background: var(--up-bg); color: var(--up-ink); --dot: var(--up-dot); }
+.now.slow { background: var(--slow-bg); color: var(--slow-ink); --dot: var(--slow-dot); }
+.now.down { background: var(--down-bg); color: var(--down-ink); --dot: var(--down-dot); }
+.news { margin-top: 24px; padding: 36px 48px; border-radius: 28px; background: var(--card); }
+.news h2 { margin-bottom: 18px; font-size: 24px; }
+.news li { display: grid; grid-template-columns: 72px 1fr; padding: 12px 0; white-space: pre-line; overflow-wrap: anywhere; }
+.news li + li { border-top: 1px solid var(--line); color: var(--muted); }
+.parts { margin-top: 24px; padding: 12px 48px; border-radius: 28px; background: var(--card); }
+.parts:empty { min-height: 536px; }
+.parts li { display: grid; grid-template-columns: minmax(0, 1fr) auto 72px; align-items: center; gap: 32px; padding: 22px 0; }
+.parts li + li { border-top: 1px solid var(--line); }
+.parts b { display: block; }
+.parts small { color: var(--muted); font-size: 14px; }
+.parts em { color: var(--muted); font-style: normal; font-weight: 600; text-align: right; }
+.parts em.up { color: var(--up-word); } .parts em.degraded { color: var(--slow-word); } .parts em.down { color: var(--down-word); }
+.bars { display: flex; gap: 3px; }
+.bars i { width: 5px; height: 28px; border-radius: 3px; background: var(--none-bar); }
+.bars i.up { background: var(--up-bar); } .bars i.degraded { background: var(--slow-bar); } .bars i.down { background: var(--down-bar); }
+.note { margin-top: 20px; color: var(--muted); font-size: 15px; }
+.before-title { margin-top: 64px; font-size: 28px; }
+#none { margin-top: 12px; color: var(--muted); }
+.before li { display: grid; grid-template-columns: 140px 1fr; margin-top: 12px; }
+.before span { color: var(--muted); }
+
+.foot { padding: 96px 24px 0; font-size: 14px; line-height: 21px; }
+.foot > div { display: flex; align-items: center; gap: 20px 40px; max-width: 1200px; margin: 0 auto; padding: 32px 0 48px; border-top: 1px solid var(--line); }
+.foot-logo img { height: 34px; width: auto; margin-left: -4px; }
+.foot nav { display: flex; flex: 1; flex-wrap: wrap; gap: 8px 24px; }
+.foot nav a { font-weight: 500; text-decoration: none; }
+.foot nav a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.foot p { color: var(--muted); font-size: 13px; }
+
+@media (max-width: 1360px) { .head { padding-left: 64px; padding-right: 64px; } main { padding-left: 64px; padding-right: 64px; } .foot > div { margin: 0 40px; } }
+@media (max-width: 1100px) { .links { display: none; } .menu { display: block; } }
+@media (max-width: 900px) {
+  .parts li { grid-template-columns: 1fr auto; gap: 10px 16px; }
+  .bars { grid-row: 2; grid-column: 1 / -1; justify-content: space-between; }
+  .foot > div { flex-direction: column; align-items: flex-start; }
+  .foot nav { gap: 0 24px; }
+  .foot nav a { padding: 10px 0; font-size: 16px; line-height: 24px; }
+}
+@media (max-width: 720px) {
+  .head { gap: 12px; padding: 14px 20px; }
+  .brand img { height: 40px; margin-left: -11px; }
+  .tag { margin-left: 0; }
+  .sign-in { display: none; }
+  .head .button { min-height: 40px; padding: 0 16px; font-size: 14px; }
+  .menu nav { padding-left: 20px; padding-right: 20px; }
+  main { padding: 20px 20px 72px; }
+  .now { gap: 24px; padding: 30px 26px; }
+  .now h1 { font-size: 28px; }
+  .now i { width: 20px; height: 20px; }
+  .news, .parts { padding-left: 22px; padding-right: 22px; }
+  .news li { grid-template-columns: 60px 1fr; }
+  .before li { grid-template-columns: 1fr; }
+  .foot { padding: 40px 20px 0; }
+  .foot > div { margin: 0; }
+}
+@media (max-width: 350px) {
+  .head { gap: 6px; padding-left: 14px; padding-right: 14px; }
+  .brand img { height: 32px; }
+  .head .button { padding: 0 12px; }
+  .bars { gap: 1px; }
+  .bars i { width: 4px; }
+}

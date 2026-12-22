@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src https://api.github.com https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Status · Hypersona</title>
+    <meta name="description" content="Whether Hypersona works right now, checked from outside our own hosting, and what went wrong before." />
+    <link rel="canonical" href="https://status.hypersona.org/" />
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="assets/favicon.png" type="image/png" />
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="page.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#content">Skip to content</a>
+    <header class="head">
+      <a class="brand" href="https://hypersona.org/" aria-label="Hypersona, home"><picture><source srcset="assets/logo-dark.svg" media="(prefers-color-scheme: dark)" /><img src="assets/logo.svg" alt="" width="164" height="52" /></picture></a>
+      <span class="tag">Beta</span>
+      <nav class="links" aria-label="Main">
+        <a href="https://shapehub.org">ShapeHub</a>
+        <a href="https://shapehub.org/apps">Apps</a>
+        <a href="https://build.hypersona.org/">Build</a>
+        <a href="https://hypersona.org/pricing">Pricing</a>
+        <a href="https://developer.hypersona.org/">Developers</a>
+      </nav>
+      <p class="actions"><a class="sign-in" href="https://app.hypersona.org/sign-in">Sign in</a><a class="button" href="https://app.hypersona.org/sign-in">Try for free</a></p>
+      <details class="menu">
+        <summary aria-label="Menu"><span aria-hidden="true"></span></summary>
+        <nav aria-label="Menu">
+          <a href="https://shapehub.org">ShapeHub</a>
+          <a href="https://shapehub.org/apps">Apps</a>
+          <a href="https://build.hypersona.org/">Build</a>
+          <a href="https://hypersona.org/pricing">Pricing</a>
+          <a href="https://developer.hypersona.org/">Developers</a>
+          <a class="menu-sign-in" href="https://app.hypersona.org/sign-in">Sign in</a>
+        </nav>
+      </details>
+    </header>
+
+    <main id="content">
+      <div id="now" class="now unknown" role="status"><i aria-hidden="true"></i><div><h1>Status</h1><p>Loading the last checks.</p></div></div>
+      <noscript><p class="note">This page needs JavaScript to load the checks. They are also on <a href="https://github.com/hypersona-org/status/issues?q=label%3Astatus">GitHub</a>.</p></noscript>
+      <section id="news" class="news" aria-labelledby="news-title" hidden><h2 id="news-title">What we know</h2><ol id="notes"></ol></section>
+      <ul id="parts" class="parts" aria-label="The parts of Hypersona"></ul>
+      <p class="note">Each bar is two days. Something wrong that is not here? Write to <a href="mailto:support@hypersona.org">support@hypersona.org</a>.</p>
+      <section aria-labelledby="before-title"><h2 id="before-title" class="before-title">Before today</h2><ol id="before" class="before"></ol><p id="none" hidden></p></section>
+    </main>
+
+    <footer class="foot">
+      <div>
+        <a class="foot-logo" href="https://hypersona.org/" aria-label="Hypersona, home"><picture><source srcset="assets/logo-dark.svg" media="(prefers-color-scheme: dark)" /><img src="assets/logo.svg" alt="" width="107" height="34" /></picture></a>
+        <nav aria-label="Footer">
+          <a href="https://hypersona.org/about">About</a>
+          <a href="/" aria-current="page">Status</a>
+          <a href="https://developer.hypersona.org/">Docs</a>
+          <a href="mailto:support@hypersona.org">Contact</a>
+          <a href="https://hypersona.org/legal/terms">Terms</a>
+          <a href="https://hypersona.org/legal/privacy">Privacy</a>
+          <a href="https://hypersona.org/legal/cookies">Cookies</a>
+        </nav>
+        <p>© 2026 Thundr CommV, Ghent, Belgium</p>
+      </div>
+    </footer>
+  </body>
+</html>
