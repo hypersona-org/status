@@ -1,6 +1,6 @@
 /** Loads what the checks wrote and draws it. Text from GitHub is only ever set as text, never as HTML. */
 import { parts, repository } from './parts.js'
-import { firstNote, headline, past, readHistory, readIncidents, readNotes, rows, withIncidents } from './status.js'
+import { firstNote, headline, lastCheck, past, readHistory, readIncidents, readNotes, rows, withIncidents } from './status.js'
 
 const files = `https://raw.githubusercontent.com/${repository}/main/history`
 const api = `https://api.github.com/repos/${repository}`
@@ -31,27 +31,30 @@ const list = (id, notes, format) => document.getElementById(id).replaceChildren(
   return item
 }))
 
+function say({ tone, title, text }) {
+  const panel = document.getElementById('now')
+  panel.className = `now ${tone}`
+  panel.querySelector('h1').textContent = title
+  panel.querySelector('p').textContent = text
+}
+
 async function draw() {
   const since = new Date(Date.now() - 90 * 24 * 60 * 60 * 1000).toISOString()
   const [states, runs, issues] = await Promise.all([
-    Promise.all(slugs.map(slug => maybe(load(`${files}/${slug}.yml`, async answer => readHistory(await answer.text()))))),
-    maybe(load(`${api}/actions/workflows/check.yml/runs?status=success&per_page=1`, json)),
+    Promise.all(slugs.map(slug => maybe(load(`${files}/${slug}.yml`, async answer => readHistory(slug, await answer.text()))))),
+    maybe(load(`${api}/actions/workflows/check.yml/runs?status=success&branch=main&per_page=20`, json)),
     maybe(load(`${api}/issues?labels=status&state=all&since=${since}&per_page=100`, json)),
   ])
   const now = Date.now()
   const incidents = readIncidents(issues ?? [], slugs)
   const history = withIncidents(Object.fromEntries(slugs.map((slug, index) => [slug, states[index] ?? { status: 'unknown' }])), incidents)
-  const run = runs?.workflow_runs?.[0]
-  const top = headline(parts, history, run && Date.parse(run.updated_at), now)
+  const top = headline(parts, history, lastCheck(runs?.workflow_runs ?? []), now, issues !== undefined)
 
-  const panel = document.getElementById('now')
-  panel.className = `now ${top.tone}`
-  panel.querySelector('h1').textContent = top.title
-  panel.querySelector('p').textContent = top.text
+  say(top)
 
   const open = incidents.filter(incident => incident.end === undefined)
   const notes = (await Promise.all(open.map(async incident => [
-    ...readNotes(await maybe(load(`${api}/issues/${incident.number}/comments?per_page=100`, json)) ?? []),
+    ...readNotes(await maybe(load(`${api}/issues/${incident.number}/timeline?per_page=100`, json)) ?? []),
     firstNote(parts, incident),
   ]))).flat().sort((a, b) => b.time - a.time)
   document.getElementById('news').hidden = notes.length === 0
@@ -79,6 +82,9 @@ async function draw() {
       : 'Nothing to report in the last 90 days.'
 }
 
-draw()
+/** An answer we did not expect must not leave an old "Everything works" standing. */
+const show = () => draw().catch(() => say({ tone: 'unknown', title: 'We cannot tell right now', text: 'Try again in a minute.' }))
+
+void show()
 // GitHub allows a visitor 60 questions an hour, and a drawing asks two or three.
-setInterval(() => { if (!document.hidden) draw() }, 5 * 60 * 1000)
+setInterval(() => { if (!document.hidden) void show() }, 5 * 60 * 1000)

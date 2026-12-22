@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { parts } from '../page/parts.js'
-import { BARS, ago, bars, duration, firstNote, headline, past, readHistory, readIncidents, readNotes, rows, withIncidents } from '../page/status.js'
+import { BARS, ago, bars, duration, firstNote, headline, lastCheck, past, readHistory, readIncidents, readNotes, rows, withIncidents } from '../page/status.js'
 
 const now = Date.parse('2027-01-20T10:00:00Z')
 const minutes = count => count * 60 * 1000
@@ -13,9 +13,29 @@ const issue = changes => ({ number: 7, locked: true, title: '🛑 Assistants is 
 
 test('reads a history file as Upptime writes it', () => {
   const file = 'url: https://shapehub.org/\nstatus: up\ncode: 200\nresponseTime: 62\nlastUpdated: 2027-01-20T03:36:39.508Z\nstartTime: 2026-12-23T07:54:39.000Z\n'
-  assert.deepEqual(readHistory(file), { status: 'up', since: Date.parse('2026-12-23T07:54:39Z') })
-  assert.deepEqual(readHistory('404: Not Found'), { status: 'unknown', since: undefined })
-  assert.equal(readHistory('status: fine').status, 'unknown')
+  assert.deepEqual(readHistory('shapehub', file), { status: 'up', since: Date.parse('2026-12-23T07:54:39Z') })
+  assert.deepEqual(readHistory('shapehub', '404: Not Found'), { status: 'unknown', since: undefined })
+  assert.equal(readHistory('shapehub', 'status: fine').status, 'unknown')
+})
+
+test('an error that takes long is down, not slow', () => {
+  const read = (slug, code) => readHistory(slug, `status: degraded\ncode: ${code}\n`).status
+  assert.deepEqual([read('data', 200), read('data', 503), read('data', 0), read('data', 401)], ['degraded', 'down', 'down', 'down'])
+  assert.deepEqual([read('assistants', 401), read('assistants', 200)], ['degraded', 'down'])
+  const slow = code => issue({ title: '⚠️ Assistants has degraded performance', body: `In x, Assistants experienced **degraded performance**:\n- HTTP code: ${code}\n- Response time: 6000 ms\n` })
+  assert.deepEqual(readIncidents([slow(503), slow(401)], slugs).map(incident => incident.status), ['down', 'degraded'])
+})
+
+test('does not say that everything works when the incidents did not load', () => {
+  assert.deepEqual(headline(parts, all(), now - minutes(7), now, false),
+    { tone: 'unknown', title: 'No problems found', text: 'We could not load what we know about problems. Checked 7 minutes ago.' })
+  assert.doesNotMatch(headline(parts, { ...all(), folio: { status: 'down' } }, now, now, false).text, /Everything else/)
+})
+
+test('counts a scheduled or started check, never what a pull request runs', () => {
+  const run = (event, time) => ({ event, updated_at: `2027-01-20T${time}:00Z` })
+  assert.equal(lastCheck([run('pull_request', '09:58'), run('schedule', '08:00')]), Date.parse('2027-01-20T08:00:00Z'))
+  assert.equal(lastCheck([run('pull_request', '09:58')]), undefined)
 })
 
 test('says that everything works only after a recent check of every part', () => {
@@ -56,13 +76,27 @@ test('an incident a person opens shows, also when the checks see nothing', () =>
 })
 
 test('shows the notes of people, newest first, and leaves out those of the checks', () => {
+  const wrote = (type, time, body) => ({ event: 'commented', user: { type }, created_at: `2027-01-20T${time}:00Z`, body })
+  const lock = time => ({ event: 'locked', created_at: `2027-01-20T${time}:00Z` })
   const notes = readNotes([
-    { user: { type: 'User' }, created_at: '2027-01-20T09:05:00Z', body: 'We found the cause.' },
-    { user: { type: 'Bot' }, created_at: '2027-01-20T09:06:00Z', body: '**Resolved:** back up' },
-    { user: { type: 'User' }, created_at: '2027-01-20T09:20:00Z', body: ' It is fixed. ' },
+    lock('09:01'),
+    wrote('User', '09:05', 'We found the cause.'),
+    wrote('Bot', '09:06', '**Resolved:** back up'),
+    wrote('User', '09:20', ' It is fixed. '),
   ])
   assert.deepEqual(notes.map(note => note.text), ['It is fixed.', 'We found the cause.'])
-  assert.equal(firstNote(parts, readIncidents([issue()], slugs)[0]).text, 'Assistants: no answer to our check. We are looking.')
+})
+
+test('leaves out what anyone could write before the issue was locked', () => {
+  const wrote = (time, body) => ({ event: 'commented', user: { type: 'User' }, created_at: `2027-01-20T${time}:00Z`, body })
+  const lock = time => ({ event: 'locked', created_at: `2027-01-20T${time}:00Z` })
+  assert.deepEqual(readNotes([wrote('09:02', 'A stranger'), lock('09:03'), wrote('09:04', 'Ours')]).map(note => note.text), ['Ours'])
+  assert.deepEqual(readNotes([lock('09:03'), wrote('09:04', 'A stranger'), lock('09:05')]), [])
+  assert.deepEqual(readNotes([wrote('09:02', 'A stranger')]), [])
+})
+
+test('the first line of an incident says nothing about our check', () => {
+  assert.equal(firstNote(parts, readIncidents([issue()], slugs)[0]).text, 'Assistants: not working. We are looking.')
 })
 
 test('a bar is two days, and says nothing about the time before the first check', () => {
