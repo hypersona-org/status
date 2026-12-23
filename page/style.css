@@ -115,7 +115,7 @@ main { max-width: 1080px; margin: 0 auto; padding: 72px 120px 120px; }
   .foot { padding: 40px 20px 0; }
   .foot > div { margin: 0; }
 }
-@media (max-width: 350px) {
+@media (max-width: 360px) {
   .head { gap: 6px; padding-left: 14px; padding-right: 14px; }
   .brand img { height: 32px; }
   .head .button { padding: 0 12px; }
