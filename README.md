@@ -6,14 +6,15 @@
 
 ## How it works
 
-| File                                       | What it does                                                                                                                                                                 |
-| ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`.upptimerc.yml`](.upptimerc.yml)         | The addresses that are checked, and when an answer counts as slow (over 5 seconds, three times in a row).                                                                    |
-| [`check.yml`](.github/workflows/check.yml) | Runs the checks every five minutes. GitHub starts scheduled runs late when it is busy, so the page shows when the last one ran, and says so when that is over two hours ago. |
-| [`daily.yml`](.github/workflows/daily.yml) | Writes every answer down once a day. This also keeps the schedules alive: GitHub stops them after 60 quiet days.                                                             |
-| `history/`                                 | What the checks found. Written by the checks, never by hand.                                                                                                                 |
-| [`page/`](page/)                           | The page: plain files, no build and no dependencies. It loads `history/`, the incidents and the time of the last check from GitHub in the visitor's browser.                 |
-| [`page.yml`](.github/workflows/page.yml)   | Tests the page and publishes it to GitHub Pages.                                                                                                                             |
+| File                                       | What it does                                                                                                                                                                                                                                             |
+| ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`.upptimerc.yml`](.upptimerc.yml)         | The addresses that are checked, and when an answer counts as slow (over 5 seconds, three times in a row).                                                                                                                                                |
+| [`check.yml`](.github/workflows/check.yml) | Runs the checks, then asks `wait.yml` for the next one. Its schedule adds a check now and then and starts them again after they stopped. GitHub runs it hours late. The page shows when the last check ran, and says so when that is over two hours ago. |
+| [`wait.yml`](.github/workflows/wait.yml)   | Waits four minutes and starts the next check, so there is one about every five minutes. The wait is the wait timer of the environment `between-checks` (Settings, Environments), and uses no machine.                                                    |
+| [`daily.yml`](.github/workflows/daily.yml) | Writes every answer down once a day. This also keeps the schedules alive: GitHub stops them after 60 quiet days.                                                                                                                                         |
+| `history/`                                 | What the checks found. Written by the checks, never by hand.                                                                                                                                                                                             |
+| [`page/`](page/)                           | The page: plain files, no build and no dependencies. It loads `history/`, the incidents and the time of the last check from GitHub in the visitor's browser.                                                                                             |
+| [`page.yml`](.github/workflows/page.yml)   | Tests the page and publishes it to GitHub Pages.                                                                                                                                                                                                         |
 
 "Your data and your apps" checks that the service runs and reaches its database. It does not sign in, read or save anything.
 
