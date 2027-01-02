@@ -100,7 +100,8 @@ main { max-width: 1080px; margin: 0 auto; padding: 72px 120px 120px; }
 @media (max-width: 720px) {
   .head { gap: 12px; padding: 14px 20px; }
   .brand img { height: 40px; margin-left: -11px; }
-  .tag { margin-left: 0; }
+  /* With the smaller logo, 2 px lower looks low: here the badge is level with the wordmark's capitals and the button. */
+  .tag { top: 0; margin-left: 0; }
   .head .button { min-height: 40px; padding: 0 16px; font-size: 14px; }
   .menu nav { padding-left: 20px; padding-right: 20px; }
   main { padding: 20px 20px 72px; }
